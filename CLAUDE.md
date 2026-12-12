@@ -12,4 +12,6 @@ Avant de modifier la page ou le style, se demander si le changement est local ou
 
 À garder sur la page : le bandeau `pg-strip` qui ramène au playground, le thème clair / sombre automatique, le responsive (pas de défilement horizontal sur mobile), les 2 polices du playground et aucune autre (Bricolage Grotesque via `--pg-font` du kit, JetBrains Mono via `--pg-mono`), les couleurs du dégradé de son icône (`--pg-accent` / `--pg-accent-2`) sans autre couleur décorative.
 
+Le lien Google Fonts de cette page garde l'axe de largeur `wdth` (`opsz,wdth,wght@12..96,75..100,200..800`), que les autres pages du playground n'ont plus : les définitions des cases sont en caractères étroits (`font-stretch: 75%` dans `css/style.css`).
+
 Le bandeau n'est que sur l'écran d'accueil et il est caché dans la PWA installée ; si les fichiers du kit changent, augmenter `CACHE` dans `sw.js`.
