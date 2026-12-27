@@ -1,5 +1,5 @@
 /* Hors-ligne : réseau d'abord (mises à jour immédiates), cache si pas de connexion. */
-const CACHE = 'mots-fleches-v10';
+const CACHE = 'mots-fleches-v11';
 const ASSETS = [
   './', 'index.html', 'css/playground.css', 'css/style.css', 'manifest.webmanifest',
   'js/util.js', 'js/dico-wiki.js', 'js/dico-lpc.js', 'js/dico.js', 'js/generator.js', 'js/storage.js', 'js/app.js', 'js/worker.js',
@@ -18,7 +18,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(cache =>
     fetch(req, { cache: 'no-cache' })
-      .then(res => { if (res.ok) cache.put(req, res.clone()); return res; })
+      // (la page elle-même : une seule copie, quelle que soit sa requête, ?partie=… ou ?jour=…)
+      .then(res => { if (res.ok) cache.put(req.mode === 'navigate' ? new URL(req.url).pathname : req, res.clone()); return res; })
       .catch(() => cache.match(req, { ignoreSearch: true }))
   ));
 });

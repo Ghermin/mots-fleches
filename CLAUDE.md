@@ -15,3 +15,5 @@ Avant de modifier la page ou le style, se demander si le changement est local ou
 Le lien Google Fonts de cette page garde l'axe de largeur `wdth` (`opsz,wdth,wght@12..96,75..100,200..800`), que les autres pages du playground n'ont plus : les définitions des cases sont en caractères étroits (`font-stretch: 75%` dans `css/style.css`).
 
 Le bandeau n'est que sur l'écran d'accueil et il est caché dans la PWA installée ; si les fichiers du kit changent, augmenter `CACHE` dans `sw.js`.
+
+L'écran affiché est dans l'adresse (`syncUrl` / `openLink` dans `js/app.js`) : `?ecran=historique`, `?ecran=reglages`, `?jour=AAAA-MM-JJ` (la grille de ce jour-là, la même pour tout le monde ; un jour passé s'ouvre sans compter comme grille du jour, champ `day` de la partie), `?partie=<id>` (une autre grille : elle n'existe que sur l'appareil où elle a été créée, la recherche s'arrêtant au temps ; ailleurs le lien ramène à l'accueil avec un message). Pas de `rel="canonical"` ni d'`og:url` sur cette page : ils renverraient l'aperçu d'un tel lien vers l'accueil.

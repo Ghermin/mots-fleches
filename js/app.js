@@ -68,6 +68,35 @@
     if (name === 'home') renderHome();
     if (name === 'history') renderHistory();
     if (name === 'settings') renderSettings();
+    syncUrl();
+  }
+
+  /* L'adresse suit l'écran, pour qu'en la copiant on partage ce qu'on regarde : ?ecran=historique, ?ecran=reglages,
+     ?jour=AAAA-MM-JJ (une grille du jour : la même pour tout le monde), ?partie=<id> (une autre grille : elle n'existe
+     que sur l'appareil où elle a été créée, la recherche s'arrêtant au temps et non à la graine). */
+  function syncUrl() {
+    let q = '';
+    if (S.screen === 'history') q = '?ecran=historique';
+    else if (S.screen === 'settings') q = '?ecran=reglages';
+    else if (S.screen === 'game' && S.game) q = S.game.daily || S.game.day ? '?jour=' + (S.game.daily || S.game.day) : '?partie=' + S.game.id;
+    try { history.replaceState(null, '', location.pathname + q); } catch (_) { /* page ouverte en fichier */ }
+  }
+  function openLink(p) {
+    const ecran = p.get('ecran');
+    if (ecran === 'historique') return show('history');
+    if (ecran === 'reglages') return show('settings');
+    const jour = p.get('jour');
+    if (jour && /^\d{4}-\d{2}-\d{2}$/.test(jour) && !isNaN(Date.parse(jour)) && jour <= MC.todayKey()) {
+      if (jour === MC.todayKey()) return openDaily();
+      const ex = MC.store.games().find(g => g.daily === jour || g.day === jour);
+      // Un jour passé : la même grille que ce jour-là, mais elle ne compte pas comme grille du jour.
+      return ex ? openGame(ex) : newGame('moyen', { seed: MC.hash('fleches:' + jour), fixed: true, day: jour });
+    }
+    const id = p.get('partie');
+    if (id) {
+      const g = MC.store.getGame(id);
+      if (g) openGame(g); else toast('Cette grille n’existe que sur l’appareil où elle a été créée', 4000);
+    }
   }
 
   function levelLabel(g) {
@@ -118,12 +147,14 @@
       if (!puzzle) return toast('La grille n’a pas pu être créée, réessayez', 3000);
       const g = {
         id: MC.uid(), puzzle, entries: {}, elapsed: 0, status: 'playing',
-        created: Date.now(), updated: Date.now(), stats: { checks: 0, reveals: 0, errors: 0 }, daily: opts.daily || null
+        created: Date.now(), updated: Date.now(), stats: { checks: 0, reveals: 0, errors: 0 }, daily: opts.daily || null,
+        day: opts.day || null // grille d'un jour passé, ouverte par un lien : elle garde son adresse ?jour=…
       };
       MC.store.saveGame(g);
       openGame(g);
     };
-    const req = { level, seed, daily: !!opts.daily, exclude: [...MC.store.bannedSet()] };
+    // (daily : recherche sans limite de temps, la même grille partout ; fixed la demande sans en faire une grille du jour)
+    const req = { level, seed, daily: !!(opts.daily || opts.fixed), exclude: [...MC.store.bannedSet()] };
     // La recherche se fait en arrière-plan (js/worker.js) ; à défaut, ici même.
     const w = genWorker();
     if (w) {
@@ -1253,7 +1284,9 @@
     $('#settings-form').addEventListener('click', onSettingAction);
     $('#import-file').addEventListener('change', e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; });
 
+    const link = new URLSearchParams(location.search);
     show('home');
+    openLink(link);
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible */ });

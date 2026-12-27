@@ -28,7 +28,7 @@ window.MC = window.MC || {};
     return {
       id: g.id, puzzle: stripPuzzle(g.puzzle), entries: g.entries, elapsed: Math.round(g.elapsed),
       status: g.status, created: g.created, updated: g.updated, finished: g.finished || null,
-      stats: g.stats, daily: g.daily || null
+      stats: g.stats, daily: g.daily || null, day: g.day || null
     };
   }
   function stripPuzzle(p) {
